@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reporte de Falla</title>
+</head>
+
+<body>
+
+<h2>Formulario de Reporte</h2>
+
+<form id="formReporte">
+
+    <!-- Nombre -->
+    <label>Nombre:</label><br>
+    <input type="text" id="nombre" required><br><br>
+
+    <!-- Email -->
+    <label>Email:</label><br>
+    <input type="email" id="email" required><br><br>
+
+    <!-- Tipo de falla -->
+    <label>Tipo de falla:</label><br>
+    <select id="tipoFalla" required>
+        <option value="">Selecciona una opción</option>
+        <option value="Electrica">Eléctrica</option>
+        <option value="Plomeria">Plomería</option>
+        <option value="Aire">Aire acondicionado</option>
+        <option value="Infraestructura">Infraestructura</option>
+    </select><br><br>
+
+    <!-- Descripción -->
+    <label>Descripción:</label><br>
+    <textarea id="descripcion" required></textarea><br><br>
+
+    <!-- Imágenes -->
+    <label>Subir imágenes (máximo 3):</label><br>
+    <input type="file" id="imagenes" multiple accept="image/*"><br><br>
+
+    <button type="submit">Enviar Reporte</button>
+
+</form>
+
+<script>
+
+document.getElementById("formReporte").addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const imagenes = document.getElementById("imagenes").files;
+
+    // Validar máximo 3 imágenes
+    if(imagenes.length > 3){
+        alert("Solo puedes subir máximo 3 imágenes");
+        return;
+    }
+
+    // Crear FormData para enviar datos + imágenes
+    const formData = new FormData();
+
+    formData.append("nombre", document.getElementById("nombre").value);
+    formData.append("email", document.getElementById("email").value);
+    formData.append("tipo_falla", document.getElementById("tipoFalla").value);
+    formData.append("descripcion", document.getElementById("descripcion").value);
+
+    // Agregar imágenes
+    for(let i = 0; i < imagenes.length; i++){
+        formData.append("imagenes", imagenes[i]);
+    }
+
+    try{
+
+        const respuesta = await fetch("http://localhost:4000/reportes", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await respuesta.json();
+
+        alert("Reporte enviado correctamente");
+
+    }catch(error){
+        alert("Error al enviar reporte");
+        console.log(error);
+    }
+
+});
+
+</script>
+
+</body>
+</html>
